@@ -1,0 +1,23 @@
+# Node dependencies
+node_modules/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+config.py
+
+# Local/generated data
+state.json
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS
+.DS_Store

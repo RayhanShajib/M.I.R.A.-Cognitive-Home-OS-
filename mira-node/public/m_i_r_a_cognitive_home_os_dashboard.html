@@ -1,0 +1,2091 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M.I.R.A. Cognitive Home OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet" />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .max-w-7xl > header,
+      .max-w-7xl > section:not(#emergency-banner),
+      .max-w-7xl > section.grid > div,
+      .max-w-7xl > section > div.overflow-x-auto {
+        border: 0 !important;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- 1. Top Header & Connection Bar -->
+      <header
+        class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl backdrop-blur-sm">
+        <div
+          class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-3 flex-wrap">
+              <div
+                class="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <svg
+                  class="w-5 h-5 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+                </svg>
+              </div>
+              <h1
+                class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                M.I.R.A. Cognitive Home OS
+                <span class="text-cyan-400 font-medium"
+                  >— The Micro Intelligent Residential Assistant</span
+                >
+              </h1>
+              <span
+                id="connection-badge"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                <span
+                  id="connection-dot"
+                  class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="connection-text">CONNECTING...</span>
+              </span>
+            </div>
+            <div
+              class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 pt-1">
+              <span
+                >Room:
+                <strong
+                  id="meta-room"
+                  class="text-slate-200 font-mono uppercase"
+                  >study</strong
+                ></span
+              >
+              <span>•</span>
+              <span
+                >Visits:
+                <strong id="meta-visits" class="text-cyan-400 font-mono"
+                  >1</strong
+                ></span
+              >
+              <span>•</span>
+              <span
+                >DB Records:
+                <strong id="meta-records" class="text-emerald-400 font-mono"
+                  >50</strong
+                ></span
+              >
+              <span>•</span>
+              <span
+                >Last Sync:
+                <strong id="meta-sync" class="text-slate-200 font-mono"
+                  >--</strong
+                ></span
+              >
+            </div>
+          </div>
+
+          <!-- API Endpoint Control -->
+          <div
+            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="relative flex-1 sm:w-72">
+              <input
+                id="api-url-input"
+                type="text"
+                value="http://localhost:8000/api/hardware"
+                placeholder="http://localhost:8000/api/hardware"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 rounded-xl px-3.5 py-2 text-xs font-mono text-slate-200 outline-none transition" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="connect-btn"
+                type="button"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 active:bg-cyan-600 text-slate-950 transition shadow-md shadow-cyan-500/20 cursor-pointer">
+                Connect Live
+              </button>
+              <button
+                id="mode-toggle-btn"
+                type="button"
+                title="Toggle between live API polling and local JSON snapshot preview"
+                class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                Mode: Auto
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </header>
+
+      <!-- 2. Emergency Alert Banner -->
+      <section
+        id="emergency-banner"
+        class="rounded-2xl p-4 border transition-all duration-300 bg-emerald-950/40 border-emerald-500/30 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div
+            id="emergency-icon-wrap"
+            class="p-2 rounded-xl bg-emerald-500/20 text-emerald-400">
+            <svg
+              id="emergency-icon"
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <p
+              id="emergency-title"
+              class="text-sm font-bold tracking-wide text-emerald-300">
+              SYSTEM NOMINAL • NO ACTIVE ALERTS
+            </p>
+            <p id="emergency-subtitle" class="text-xs text-emerald-400/80">
+              Thermal, motion inactivity, and manual SOS safety monitors are
+              armed.
+            </p>
+          </div>
+        </div>
+        <span
+          id="emergency-type-badge"
+          class="font-mono text-xs px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          NONE
+        </span>
+      </section>
+
+      <!-- 3. KPI Sensor & Actuator Cards (6-Card Responsive Grid) -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Card 1: Occupancy Status -->
+        <div
+          class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div class="flex items-center justify-between">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >Room Occupancy (PIR)</span
+            >
+            <span class="p-2 rounded-xl bg-slate-800 text-cyan-400">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+              </svg>
+            </span>
+          </div>
+          <div class="my-4 flex items-baseline justify-between">
+            <span
+              id="kpi-occupied-text"
+              class="text-2xl sm:text-3xl font-bold text-emerald-400"
+              >OCCUPIED</span
+            >
+            <span
+              id="kpi-occupied-badge"
+              class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              ACTIVE
+            </span>
+          </div>
+          <div
+            class="flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3">
+            <span>Session Visit Counter</span>
+            <span class="font-mono text-slate-200 font-semibold"
+              >Visit #<span id="kpi-visit-count">1</span></span
+            >
+          </div>
+        </div>
+
+        <!-- Card 2: Ambient Temperature -->
+        <div
+          class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div class="flex items-center justify-between">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >Ambient Temperature</span
+            >
+            <span class="p-2 rounded-xl bg-slate-800 text-orange-400">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286zm0 13.036h.008v.008H12v-.008z" />
+              </svg>
+            </span>
+          </div>
+          <div class="my-4 flex items-baseline justify-between">
+            <span
+              id="kpi-temp-val"
+              class="text-2xl sm:text-3xl font-bold font-mono text-white"
+              >26.8°C</span
+            >
+            <span
+              id="kpi-temp-badge"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/30">
+              WARM (&ge;23°C)
+            </span>
+          </div>
+          <div
+            class="flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3">
+            <span>Thermal Safety Cutoff</span>
+            <span class="font-mono text-slate-300">32.0°C Limit</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Calibrated Light -->
+        <div
+          class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div class="flex items-center justify-between">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >Calibrated Light (LDR)</span
+            >
+            <span class="p-2 rounded-xl bg-slate-800 text-amber-300">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+              </svg>
+            </span>
+          </div>
+          <div class="my-3">
+            <div class="flex items-baseline justify-between mb-2">
+              <span
+                id="kpi-light-val"
+                class="text-2xl sm:text-3xl font-bold font-mono text-white"
+                >47.9%</span
+              >
+              <span
+                id="kpi-light-zone"
+                class="text-xs font-semibold text-amber-300"
+                >BRIGHT (&ge;35%)</span
+              >
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div
+                id="kpi-light-bar"
+                class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-full transition-all duration-500"
+                style="width: 47.9%"></div>
+            </div>
+          </div>
+          <div
+            class="flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3">
+            <span>Study Threshold</span>
+            <span class="font-mono text-slate-300">&ge; 35.0%</span>
+          </div>
+        </div>
+
+        <!-- Card 4: AI Behavior Prediction -->
+        <div
+          class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div class="flex items-center justify-between">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >HLE Prediction</span
+            >
+            <span class="p-2 rounded-xl bg-slate-800 text-purple-400">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+              </svg>
+            </span>
+          </div>
+          <div class="my-3">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span
+                id="kpi-habit-name"
+                class="text-xl sm:text-2xl font-bold font-mono text-purple-300 truncate"
+                >FOCUS_STUDY</span
+              >
+              <span
+                id="kpi-habit-conf"
+                class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                46.8%
+              </span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div
+                id="kpi-conf-bar"
+                class="h-full bg-gradient-to-r from-purple-500 to-cyan-400 rounded-full transition-all duration-500"
+                style="width: 46.8%"></div>
+            </div>
+          </div>
+          <div
+            class="flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3">
+            <span>Model Confidence</span>
+            <span class="font-mono text-slate-300">Hybrid Markov-EMA</span>
+          </div>
+        </div>
+
+        <!-- Card 5: Smart Lighting Actuator -->
+        <div
+          class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div class="flex items-center justify-between">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >Smart LEDs (GP1 NeoPixel)</span
+            >
+            <span
+              id="kpi-led-icon-wrap"
+              class="p-2 rounded-xl bg-yellow-400/20 text-yellow-300">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                  d="M12 2a7 7 0 00-4 12.74V17a1 1 0 001 1h6a1 1 0 001-1v-2.26A7 7 0 0012 2zm-2 18a1 1 0 000 2h4a1 1 0 000-2h-4z" />
+              </svg>
+            </span>
+          </div>
+          <div class="my-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span
+                id="kpi-led-glow"
+                class="w-4 h-4 rounded-full bg-yellow-300 shadow-lg shadow-yellow-300/60"></span>
+              <span
+                id="kpi-led-state"
+                class="text-2xl sm:text-3xl font-bold font-mono text-white"
+                >ON</span
+              >
+            </div>
+            <span
+              id="kpi-led-badge"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-yellow-400/15 text-yellow-300 border border-yellow-400/30">
+              4x DOMES ACTIVE
+            </span>
+          </div>
+          <div
+            class="flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3">
+            <span>Control Policy</span>
+            <span class="font-mono text-slate-300">Autonomous Presence</span>
+          </div>
+        </div>
+
+        <!-- Card 6: HVAC Relay Actuator -->
+        <div
+          class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div class="flex items-center justify-between">
+            <span
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >HVAC Relay (GP28)</span
+            >
+            <span
+              id="kpi-hvac-icon-wrap"
+              class="p-2 rounded-xl bg-cyan-500/20 text-cyan-400">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3" />
+              </svg>
+            </span>
+          </div>
+          <div class="my-4 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span
+                id="kpi-hvac-dot"
+                class="w-4 h-4 rounded-full bg-cyan-400 shadow-lg shadow-cyan-400/60"></span>
+              <span
+                id="kpi-hvac-state"
+                class="text-2xl sm:text-3xl font-bold font-mono text-white"
+                >ON</span
+              >
+            </div>
+            <span
+              id="kpi-hvac-mode"
+              class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              COOLING_ON
+            </span>
+          </div>
+          <div
+            class="flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3">
+            <span>Climate Trigger</span>
+            <span class="font-mono text-slate-300">Habit-Adaptive</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Explainable AI (XAI) Decision Feed -->
+      <section
+        class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span
+              class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
+              >XAI ENGINE</span
+            >
+            <h2 class="text-base font-bold text-white">
+              Learn What Is Happening
+            </h2>
+          </div>
+          <span id="xai-latest-id" class="text-xs font-mono text-slate-400"
+            >Record #369</span
+          >
+        </div>
+
+        <!-- Latest Decision Highlight Box -->
+        <div
+          class="p-4 rounded-xl bg-slate-950 border border-cyan-500/30 shadow-inner">
+          <p
+            class="text-xs uppercase tracking-wider text-cyan-400 font-semibold mb-1">
+            Latest Active Decision Rationale
+          </p>
+          <p
+            id="xai-latest-reason"
+            class="text-sm sm:text-base font-mono text-slate-100 leading-relaxed">
+            Lights ON: presence detected (47.9% light, FOCUS_STUDY @ 46.8%) |
+            Cooling ON: FOCUS_STUDY at 26.8C
+          </p>
+        </div>
+
+        <!-- Recent XAI Transition Log -->
+        <div>
+          <p
+            class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            Recent State &amp; Decision Transitions
+          </p>
+          <div
+            id="xai-feed-list"
+            class="max-h-40 overflow-y-auto space-y-2 pr-1">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Real-Time Telemetry Charts -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Temperature Chart -->
+        <div
+          class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-white">
+                Ambient Temperature Trend (°C)
+              </h3>
+              <p class="text-xs text-slate-400">
+                Chronological SQLite history (oldest &rarr; newest)
+              </p>
+            </div>
+            <span
+              id="chart-temp-badge"
+              class="text-xs font-mono px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-300 border border-orange-500/30"
+              >26.8°C</span
+            >
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="tempChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Light Percentage Chart -->
+        <div
+          class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-white">
+                Calibrated Light Intensity (%)
+              </h3>
+              <p class="text-xs text-slate-400">
+                35% Study classification threshold reference
+              </p>
+            </div>
+            <span
+              id="chart-light-badge"
+              class="text-xs font-mono px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30"
+              >47.9%</span
+            >
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="lightChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Recent SQLite History Table -->
+      <section
+        class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">
+              SQLite Hardware Telemetry Log (<code
+                class="font-mono text-cyan-400 text-sm"
+                >cognitive_home.db</code
+              >)
+            </h2>
+            <p class="text-xs text-slate-400">
+              Showing latest records returned by
+              <code class="font-mono">GET /api/hardware</code>
+            </p>
+          </div>
+
+          <!-- Filter Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select
+              id="habit-filter"
+              class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-200 outline-none focus:border-cyan-500">
+              <option value="ALL">All Habits</option>
+              <option value="FOCUS_STUDY">FOCUS_STUDY</option>
+              <option value="QUICK_PASS">QUICK_PASS</option>
+              <option value="REST_RELAX">REST_RELAX</option>
+              <option value="SLEEP_MODE">SLEEP_MODE</option>
+            </select>
+            <select
+              id="hvac-filter"
+              class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-200 outline-none focus:border-cyan-500">
+              <option value="ALL">All HVAC Modes</option>
+              <option value="COOLING_ON">COOLING_ON</option>
+              <option value="ECO_STANDBY">ECO_STANDBY</option>
+              <option value="ECO_OFF">ECO_OFF</option>
+              <option value="HEATING_ON">HEATING_ON</option>
+              <option value="SAFETY_CUTOFF">SAFETY_CUTOFF</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr
+                class="bg-slate-950/90 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                <th class="py-3 px-3 font-semibold">ID</th>
+                <th class="py-3 px-3 font-semibold">Timestamp</th>
+                <th class="py-3 px-3 font-semibold">Occupied</th>
+                <th class="py-3 px-3 font-semibold">Temp</th>
+                <th class="py-3 px-3 font-semibold">Light</th>
+                <th class="py-3 px-3 font-semibold">Predicted Habit</th>
+                <th class="py-3 px-3 font-semibold">Conf</th>
+                <th class="py-3 px-3 font-semibold">HVAC Mode</th>
+                <th class="py-3 px-3 font-semibold">XAI Reason</th>
+              </tr>
+            </thead>
+            <tbody
+              id="history-table-body"
+              class="divide-y divide-slate-800/70 font-mono">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // =========================================================================
+      // 1. EMBEDDED 50-RECORD SAMPLE DATASET (EXACT SCHEMA FROM SQLITE BACKEND)
+      // =========================================================================
+      const FALLBACK_DATA = {
+        total_records: 50,
+        latest: {
+          id: 369,
+          room: "study",
+          occupied: true,
+          visit_count: 1,
+          temperature_c: 26.8,
+          light_pct: 47.9,
+          lighting_on: true,
+          hvac_relay_on: true,
+          hvac_mode: "COOLING_ON",
+          predicted_habit: "FOCUS_STUDY",
+          confidence_pct: 46.8,
+          emergency: false,
+          emergency_type: "NONE",
+          xai_reason:
+            "Lights ON: presence detected (47.9% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+          created_at: "2026-11-30T09:57:50.991Z",
+        },
+        history: [
+          {
+            id: 369,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 47.9,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (47.9% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:57:50.991Z",
+          },
+          {
+            id: 368,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 48.9,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (48.9% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:57:45.760Z",
+          },
+          {
+            id: 367,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 55.2,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (55.2% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:57:41.145Z",
+          },
+          {
+            id: 366,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 45.7,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (45.7% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:57:35.837Z",
+          },
+          {
+            id: 365,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 41.0,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (41.0% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:57:31.216Z",
+          },
+          {
+            id: 364,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 42.7,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (42.7% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:57:25.773Z",
+          },
+          {
+            id: 363,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 53.7,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (53.7% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:57:21.142Z",
+          },
+          {
+            id: 362,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 53.2,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (53.2% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:57:15.960Z",
+          },
+          {
+            id: 361,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 55.4,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (55.4% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:57:11.251Z",
+          },
+          {
+            id: 360,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 41.3,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (41.3% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:57:05.937Z",
+          },
+          {
+            id: 359,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 50.9,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (50.9% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:57:00.726Z",
+          },
+          {
+            id: 358,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 44.1,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (44.1% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:56:56.025Z",
+          },
+          {
+            id: 357,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 60.0,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (60.0% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:56:50.845Z",
+          },
+          {
+            id: 356,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 52.4,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (52.4% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:56:45.660Z",
+          },
+          {
+            id: 355,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 54.7,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (54.7% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:56:41.038Z",
+          },
+          {
+            id: 354,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 47.9,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (47.9% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:56:35.629Z",
+          },
+          {
+            id: 353,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 54.6,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (54.6% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:56:31.017Z",
+          },
+          {
+            id: 352,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 57.7,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (57.7% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:56:26.198Z",
+          },
+          {
+            id: 351,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 64.6,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (64.6% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:56:20.983Z",
+          },
+          {
+            id: 350,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 51.2,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (51.2% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:56:15.760Z",
+          },
+          {
+            id: 349,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 53.9,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (53.9% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:56:11.037Z",
+          },
+          {
+            id: 348,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 59.5,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (59.5% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:56:06.082Z",
+          },
+          {
+            id: 347,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 56.7,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (56.7% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:56:00.901Z",
+          },
+          {
+            id: 346,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 55.1,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (55.1% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:55:56.086Z",
+          },
+          {
+            id: 345,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 61.9,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (61.9% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:55:50.738Z",
+          },
+          {
+            id: 344,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 46.6,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (46.6% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:55:46.124Z",
+          },
+          {
+            id: 343,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 52.8,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (52.8% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:55:40.945Z",
+          },
+          {
+            id: 342,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 47.0,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (47.0% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:55:36.262Z",
+          },
+          {
+            id: 341,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 47.3,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (47.3% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:55:31.000Z",
+          },
+          {
+            id: 340,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 45.2,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (45.2% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:55:26.700Z",
+          },
+          {
+            id: 339,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 51.1,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (51.1% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:55:18.003Z",
+          },
+          {
+            id: 338,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 46.6,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (46.6% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:55:12.777Z",
+          },
+          {
+            id: 337,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 42.9,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (42.9% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:55:08.073Z",
+          },
+          {
+            id: 336,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 44.4,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (44.4% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:55:02.780Z",
+          },
+          {
+            id: 335,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 52.3,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (52.3% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:54:58.169Z",
+          },
+          {
+            id: 334,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 45.4,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (45.4% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:54:52.987Z",
+          },
+          {
+            id: 333,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 44.9,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (44.9% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:54:47.793Z",
+          },
+          {
+            id: 332,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 50.6,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (50.6% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:54:43.082Z",
+          },
+          {
+            id: 331,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.8,
+            light_pct: 64.2,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (64.2% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.8C",
+            created_at: "2026-11-30T09:54:38.207Z",
+          },
+          {
+            id: 330,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 55.0,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (55.0% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:54:32.890Z",
+          },
+          {
+            id: 329,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.6,
+            light_pct: 56.8,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (56.8% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.6C",
+            created_at: "2026-11-30T09:54:27.701Z",
+          },
+          {
+            id: 328,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.5,
+            light_pct: 47.7,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (47.7% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.5C",
+            created_at: "2026-11-30T09:54:23.021Z",
+          },
+          {
+            id: 327,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 63.8,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (63.8% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:54:18.214Z",
+          },
+          {
+            id: 326,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 59.4,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (59.4% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:54:12.966Z",
+          },
+          {
+            id: 325,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 84.3,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (84.3% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:54:07.753Z",
+          },
+          {
+            id: 324,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 79.5,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (79.5% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:54:03.088Z",
+          },
+          {
+            id: 323,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 39.3,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (39.3% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.7C",
+            created_at: "2026-11-30T09:53:58.433Z",
+          },
+          {
+            id: 322,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 32.5,
+            lighting_on: true,
+            hvac_relay_on: false,
+            hvac_mode: "ECO_STANDBY",
+            predicted_habit: "QUICK_PASS",
+            confidence_pct: 38.0,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (32.5% light, QUICK_PASS @ 38.0%) | HVAC Eco: QUICK_PASS active",
+            created_at: "2026-11-30T09:53:57.164Z",
+          },
+          {
+            id: 321,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.5,
+            light_pct: 36.6,
+            lighting_on: true,
+            hvac_relay_on: true,
+            hvac_mode: "COOLING_ON",
+            predicted_habit: "FOCUS_STUDY",
+            confidence_pct: 46.8,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (36.6% light, FOCUS_STUDY @ 46.8%) | Cooling ON: FOCUS_STUDY at 26.5C",
+            created_at: "2026-11-30T09:53:56.525Z",
+          },
+          {
+            id: 320,
+            room: "study",
+            occupied: true,
+            visit_count: 1,
+            temperature_c: 26.7,
+            light_pct: 34.6,
+            lighting_on: true,
+            hvac_relay_on: false,
+            hvac_mode: "ECO_STANDBY",
+            predicted_habit: "QUICK_PASS",
+            confidence_pct: 38.0,
+            emergency: false,
+            emergency_type: "NONE",
+            xai_reason:
+              "Lights ON: presence detected (34.6% light, QUICK_PASS @ 38.0%) | HVAC Eco: QUICK_PASS active",
+            created_at: "2026-11-30T09:53:55.305Z",
+          },
+        ],
+      };
+
+      // =========================================================================
+      // 2. APPLICATION STATE & DOM REFERENCES
+      // =========================================================================
+      let currentData = structuredClone(FALLBACK_DATA);
+      let mode = "auto"; // 'auto' | 'live' | 'simulated'
+      let pollTimer = null;
+      let simCounter = 369;
+
+      const apiInput = document.getElementById("api-url-input");
+      const connectBtn = document.getElementById("connect-btn");
+      const modeToggleBtn = document.getElementById("mode-toggle-btn");
+      const habitFilter = document.getElementById("habit-filter");
+      const hvacFilter = document.getElementById("hvac-filter");
+
+      // =========================================================================
+      // 3. CHART.JS REAL-TIME TELEMETRY VISUALIZATIONS
+      // =========================================================================
+      Chart.defaults.color = "#94a3b8";
+      Chart.defaults.font.family = "'JetBrains Mono', monospace";
+
+      const tempCtx = document.getElementById("tempChart").getContext("2d");
+      const tempChart = new Chart(tempCtx, {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Temperature (°C)",
+              data: [],
+              borderColor: "#fb923c",
+              backgroundColor: "rgba(251, 146, 60, 0.14)",
+              borderWidth: 2.5,
+              pointRadius: 2.5,
+              pointHoverRadius: 5,
+              fill: true,
+              tension: 0.35,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 250 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0f172a",
+              borderColor: "#334155",
+              borderWidth: 1,
+              padding: 10,
+            },
+          },
+          scales: {
+            x: {
+              grid: { color: "rgba(51, 65, 85, 0.35)" },
+              ticks: { maxTicksLimit: 7, font: { size: 10 } },
+            },
+            y: {
+              grid: { color: "rgba(51, 65, 85, 0.35)" },
+              suggestedMin: 22,
+              suggestedMax: 30,
+              ticks: { callback: (v) => `${v}°C`, font: { size: 10 } },
+            },
+          },
+        },
+      });
+
+      const lightCtx = document.getElementById("lightChart").getContext("2d");
+      const lightChart = new Chart(lightCtx, {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: "Light Intensity (%)",
+              data: [],
+              borderColor: "#facc15",
+              backgroundColor: "rgba(250, 204, 21, 0.14)",
+              borderWidth: 2.5,
+              pointRadius: 2.5,
+              pointHoverRadius: 5,
+              fill: true,
+              tension: 0.35,
+            },
+            {
+              label: "Study Threshold (35%)",
+              data: [],
+              borderColor: "rgba(56, 189, 248, 0.6)",
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 250 },
+          plugins: {
+            legend: {
+              labels: { boxWidth: 12, font: { size: 10 } },
+            },
+            tooltip: {
+              backgroundColor: "#0f172a",
+              borderColor: "#334155",
+              borderWidth: 1,
+              padding: 10,
+            },
+          },
+          scales: {
+            x: {
+              grid: { color: "rgba(51, 65, 85, 0.35)" },
+              ticks: { maxTicksLimit: 7, font: { size: 10 } },
+            },
+            y: {
+              min: 0,
+              max: 100,
+              grid: { color: "rgba(51, 65, 85, 0.35)" },
+              ticks: { callback: (v) => `${v}%`, font: { size: 10 } },
+            },
+          },
+        },
+      });
+
+      // =========================================================================
+      // 4. UI RENDERING ENGINE
+      // =========================================================================
+      function formatTime(isoStr) {
+        if (!isoStr) return "--";
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return isoStr;
+        return d.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+      }
+
+      function setConnectionStatus(state, label) {
+        const badge = document.getElementById("connection-badge");
+        const dot = document.getElementById("connection-dot");
+        const text = document.getElementById("connection-text");
+
+        badge.className =
+          "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ";
+        dot.className = "w-2 h-2 rounded-full ";
+
+        if (state === "live") {
+          badge.className +=
+            "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+          dot.className += "bg-emerald-400 animate-pulse";
+        } else if (state === "sandbox") {
+          badge.className +=
+            "bg-amber-500/15 text-amber-300 border-amber-500/30";
+          dot.className += "bg-amber-400";
+        } else {
+          badge.className += "bg-rose-500/15 text-rose-300 border-rose-500/30";
+          dot.className += "bg-rose-400 animate-ping";
+        }
+        text.textContent = label;
+      }
+
+      function renderDashboard(payload) {
+        if (!payload || !payload.latest) return;
+        const latest = payload.latest;
+        const history = Array.isArray(payload.history)
+          ? payload.history
+          : [latest];
+
+        // Header metadata
+        document.getElementById("meta-room").textContent =
+          latest.room || "study";
+        document.getElementById("meta-visits").textContent =
+          latest.visit_count ?? 0;
+        document.getElementById("meta-records").textContent =
+          payload.total_records ?? history.length;
+        document.getElementById("meta-sync").textContent = formatTime(
+          latest.created_at,
+        );
+
+        // Emergency Banner
+        const banner = document.getElementById("emergency-banner");
+        const iconWrap = document.getElementById("emergency-icon-wrap");
+        const title = document.getElementById("emergency-title");
+        const subtitle = document.getElementById("emergency-subtitle");
+        const typeBadge = document.getElementById("emergency-type-badge");
+
+        if (latest.emergency) {
+          banner.className =
+            "rounded-2xl p-4 border transition-all duration-300 bg-rose-950/70 border-rose-500 animate-pulse flex items-center justify-between gap-4 shadow-lg shadow-rose-500/20";
+          iconWrap.className = "p-2 rounded-xl bg-rose-500/30 text-rose-300";
+          title.className = "text-sm font-bold tracking-wide text-rose-200";
+          title.textContent = `EMERGENCY PROTOCOL ACTIVE — ${latest.emergency_type}`;
+          subtitle.className = "text-xs text-rose-300";
+          subtitle.textContent =
+            latest.xai_reason ||
+            "Immediate intervention triggered on Pico W edge node.";
+          typeBadge.className =
+            "font-mono text-xs px-3 py-1 rounded-lg bg-rose-500 text-white font-bold";
+          typeBadge.textContent = latest.emergency_type;
+        } else {
+          banner.className =
+            "rounded-2xl p-4 border transition-all duration-300 bg-emerald-950/40 border-emerald-500/30 flex items-center justify-between gap-4";
+          iconWrap.className =
+            "p-2 rounded-xl bg-emerald-500/20 text-emerald-400";
+          title.className = "text-sm font-bold tracking-wide text-emerald-300";
+          title.textContent = "SYSTEM NOMINAL • NO ACTIVE ALERTS";
+          subtitle.className = "text-xs text-emerald-400/80";
+          subtitle.textContent =
+            "Thermal, motion inactivity, and manual SOS safety monitors are armed.";
+          typeBadge.className =
+            "font-mono text-xs px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+          typeBadge.textContent = latest.emergency_type || "NONE";
+        }
+
+        // KPI 1: Occupancy
+        const occText = document.getElementById("kpi-occupied-text");
+        const occBadge = document.getElementById("kpi-occupied-badge");
+        if (latest.occupied) {
+          occText.textContent = "OCCUPIED";
+          occText.className = "text-2xl sm:text-3xl font-bold text-emerald-400";
+          occBadge.textContent = "ACTIVE";
+          occBadge.className =
+            "px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        } else {
+          occText.textContent = "EMPTY";
+          occText.className = "text-2xl sm:text-3xl font-bold text-slate-400";
+          occBadge.textContent = "VACANT";
+          occBadge.className =
+            "px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700";
+        }
+        document.getElementById("kpi-visit-count").textContent =
+          latest.visit_count ?? 0;
+
+        // KPI 2: Temperature
+        const tempVal = Number(latest.temperature_c ?? 0).toFixed(1);
+        document.getElementById("kpi-temp-val").textContent = `${tempVal}°C`;
+        document.getElementById("chart-temp-badge").textContent =
+          `${tempVal}°C`;
+        const tempBadge = document.getElementById("kpi-temp-badge");
+        if (latest.temperature_c >= 32.0) {
+          tempBadge.textContent = "CRITICAL (>=32°C)";
+          tempBadge.className =
+            "px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        } else if (latest.temperature_c >= 23.0) {
+          tempBadge.textContent = "WARM (>=23°C)";
+          tempBadge.className =
+            "px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/30";
+        } else {
+          tempBadge.textContent = "OPTIMAL (<23°C)";
+          tempBadge.className =
+            "px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        }
+
+        // KPI 3: Light
+        const lightVal = Number(latest.light_pct ?? 0).toFixed(1);
+        document.getElementById("kpi-light-val").textContent = `${lightVal}%`;
+        document.getElementById("chart-light-badge").textContent =
+          `${lightVal}%`;
+        document.getElementById("kpi-light-bar").style.width =
+          `${Math.max(0, Math.min(100, Number(lightVal)))}%`;
+        const lightZone = document.getElementById("kpi-light-zone");
+        if (latest.light_pct >= 35) {
+          lightZone.textContent = "BRIGHT (>=35%)";
+          lightZone.className = "text-xs font-semibold text-amber-300";
+        } else if (latest.light_pct >= 15) {
+          lightZone.textContent = "AMBIENT (15-34%)";
+          lightZone.className = "text-xs font-semibold text-cyan-300";
+        } else {
+          lightZone.textContent = "DARK (<15%)";
+          lightZone.className = "text-xs font-semibold text-slate-400";
+        }
+
+        // KPI 4: Prediction
+        const confVal = Number(latest.confidence_pct ?? 0).toFixed(1);
+        document.getElementById("kpi-habit-name").textContent =
+          latest.predicted_habit || "NONE";
+        document.getElementById("kpi-habit-conf").textContent = `${confVal}%`;
+        document.getElementById("kpi-conf-bar").style.width =
+          `${Math.max(0, Math.min(100, Number(confVal)))}%`;
+
+        // KPI 5: LEDs
+        const ledState = document.getElementById("kpi-led-state");
+        const ledGlow = document.getElementById("kpi-led-glow");
+        const ledBadge = document.getElementById("kpi-led-badge");
+        const ledIconWrap = document.getElementById("kpi-led-icon-wrap");
+        if (latest.lighting_on) {
+          ledState.textContent = "ON";
+          ledGlow.className =
+            "w-4 h-4 rounded-full bg-yellow-300 shadow-lg shadow-yellow-300/70";
+          ledBadge.textContent = "4x DOMES ACTIVE";
+          ledBadge.className =
+            "px-2.5 py-1 rounded-lg text-xs font-semibold bg-yellow-400/15 text-yellow-300 border border-yellow-400/30";
+          ledIconWrap.className =
+            "p-2 rounded-xl bg-yellow-400/20 text-yellow-300";
+        } else {
+          ledState.textContent = "OFF";
+          ledGlow.className = "w-4 h-4 rounded-full bg-slate-700";
+          ledBadge.textContent = "STANDBY";
+          ledBadge.className =
+            "px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700";
+          ledIconWrap.className = "p-2 rounded-xl bg-slate-800 text-slate-500";
+        }
+
+        // KPI 6: HVAC Relay
+        const hvacState = document.getElementById("kpi-hvac-state");
+        const hvacDot = document.getElementById("kpi-hvac-dot");
+        const hvacMode = document.getElementById("kpi-hvac-mode");
+        const hvacIconWrap = document.getElementById("kpi-hvac-icon-wrap");
+        hvacMode.textContent = latest.hvac_mode || "ECO_OFF";
+        if (latest.hvac_relay_on) {
+          hvacState.textContent = "ON";
+          hvacDot.className =
+            "w-4 h-4 rounded-full bg-cyan-400 shadow-lg shadow-cyan-400/70";
+          hvacMode.className =
+            "px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30";
+          hvacIconWrap.className =
+            "p-2 rounded-xl bg-cyan-500/20 text-cyan-400";
+        } else {
+          hvacState.textContent = "OFF";
+          hvacDot.className = "w-4 h-4 rounded-full bg-slate-700";
+          hvacMode.className =
+            "px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700";
+          hvacIconWrap.className = "p-2 rounded-xl bg-slate-800 text-slate-500";
+        }
+
+        // XAI Latest & Transition Feed
+        document.getElementById("xai-latest-id").textContent =
+          `Record #${latest.id}`;
+        document.getElementById("xai-latest-reason").textContent =
+          latest.xai_reason || "No explanation provided.";
+
+        const feedList = document.getElementById("xai-feed-list");
+        const distinctFeed = [];
+        let prevReason = null;
+        for (const item of history) {
+          if (item.xai_reason !== prevReason || distinctFeed.length === 0) {
+            distinctFeed.push(item);
+            prevReason = item.xai_reason;
+          }
+          if (distinctFeed.length >= 8) break;
+        }
+
+        feedList.innerHTML = distinctFeed
+          .map(
+            (item) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/80 border border-slate-800/80 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-cyan-400 shrink-0">#${item.id}</span>
+            <span class="font-mono text-slate-400 shrink-0">[${formatTime(item.created_at)}]</span>
+            <span class="font-mono text-slate-200 truncate">${item.xai_reason}</span>
+          </div>
+          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0 self-start sm:self-center">
+            ${item.predicted_habit}
+          </span>
+        </div>
+      `,
+          )
+          .join("");
+
+        // Charts (chronological: oldest -> newest)
+        const chrono = [...history].reverse();
+        const labels = chrono.map((r) => formatTime(r.created_at));
+        tempChart.data.labels = labels;
+        tempChart.data.datasets[0].data = chrono.map((r) => r.temperature_c);
+        tempChart.update();
+
+        lightChart.data.labels = labels;
+        lightChart.data.datasets[0].data = chrono.map((r) => r.light_pct);
+        lightChart.data.datasets[1].data = chrono.map(() => 35);
+        lightChart.update();
+
+        // History Table
+        renderTable(history);
+      }
+
+      function renderTable(history) {
+        const hFilter = habitFilter.value;
+        const mFilter = hvacFilter.value;
+        const tbody = document.getElementById("history-table-body");
+
+        const filtered = history.filter((row) => {
+          if (hFilter !== "ALL" && row.predicted_habit !== hFilter)
+            return false;
+          if (mFilter !== "ALL" && row.hvac_mode !== mFilter) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-500">No records match the selected filters.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .slice(0, 30)
+          .map(
+            (r) => `
+        <tr class="hover:bg-slate-800/40 transition-colors">
+          <td class="py-2.5 px-3 text-cyan-400 font-semibold">#${r.id}</td>
+          <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">${formatTime(r.created_at)}</td>
+          <td class="py-2.5 px-3">
+            <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${r.occupied ? "bg-emerald-500/15 text-emerald-300" : "bg-slate-800 text-slate-400"}">
+              ${r.occupied ? "YES" : "NO"}
+            </span>
+          </td>
+          <td class="py-2.5 px-3 text-orange-300">${Number(r.temperature_c).toFixed(1)}°C</td>
+          <td class="py-2.5 px-3 text-amber-300">${Number(r.light_pct).toFixed(1)}%</td>
+          <td class="py-2.5 px-3 text-purple-300 font-semibold">${r.predicted_habit}</td>
+          <td class="py-2.5 px-3 text-slate-300">${Number(r.confidence_pct).toFixed(1)}%</td>
+          <td class="py-2.5 px-3">
+            <span class="px-2 py-0.5 rounded text-[11px] ${r.hvac_relay_on ? "bg-cyan-500/15 text-cyan-300" : "bg-slate-800 text-slate-400"}">
+              ${r.hvac_mode}
+            </span>
+          </td>
+          <td class="py-2.5 px-3 text-slate-400 max-w-xs truncate" title="${r.xai_reason}">${r.xai_reason}</td>
+        </tr>
+      `,
+          )
+          .join("");
+      }
+
+      // =========================================================================
+      // 5. LIVE API POLLING & SANDBOX SIMULATION FALLBACK
+      // =========================================================================
+      function simulateNextTick() {
+        simCounter += 1;
+        const last = currentData.latest;
+        const newTemp = Number(
+          Math.max(
+            23.5,
+            Math.min(28.5, last.temperature_c + (Math.random() - 0.48) * 0.2),
+          ).toFixed(1),
+        );
+        const newLight = Number(
+          Math.max(
+            28.0,
+            Math.min(85.0, last.light_pct + (Math.random() - 0.5) * 6.5),
+          ).toFixed(1),
+        );
+        const isFocus = newLight >= 35.0;
+        const habit = isFocus ? "FOCUS_STUDY" : "QUICK_PASS";
+        const conf = isFocus ? 46.8 : 38.0;
+        const cooling = isFocus && newTemp >= 23.0;
+        const hvacMode = cooling ? "COOLING_ON" : "ECO_STANDBY";
+        const reason = `Lights ON: presence detected (${newLight.toFixed(1)}% light, ${habit} @ ${conf.toFixed(1)}%) | ${cooling ? `Cooling ON: ${habit} at ${newTemp.toFixed(1)}C` : `HVAC Eco: ${habit} active`}`;
+
+        const nextRecord = {
+          id: simCounter,
+          room: last.room || "study",
+          occupied: true,
+          visit_count: last.visit_count || 1,
+          temperature_c: newTemp,
+          light_pct: newLight,
+          lighting_on: true,
+          hvac_relay_on: cooling,
+          hvac_mode: hvacMode,
+          predicted_habit: habit,
+          confidence_pct: conf,
+          emergency: false,
+          emergency_type: "NONE",
+          xai_reason: reason,
+          created_at: new Date().toISOString(),
+        };
+
+        currentData.total_records += 1;
+        currentData.latest = nextRecord;
+        currentData.history = [nextRecord, ...currentData.history.slice(0, 49)];
+        renderDashboard(currentData);
+      }
+
+      async function pollApi() {
+        if (mode === "simulated") {
+          setConnectionStatus("sandbox", "SIMULATED STREAM");
+          simulateNextTick();
+          return;
+        }
+
+        const url = apiInput.value.trim();
+        if (!url) return;
+
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 1800);
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+
+          if (json && json.latest) {
+            currentData = json;
+            setConnectionStatus("live", "LIVE CONNECTED");
+            renderDashboard(currentData);
+          } else {
+            setConnectionStatus("live", "LIVE (AWAITING DATA)");
+          }
+        } catch (err) {
+          if (mode === "auto") {
+            setConnectionStatus("sandbox", "SANDBOX PREVIEW");
+            simulateNextTick();
+          } else {
+            setConnectionStatus("error", "RETRYING...");
+          }
+        }
+      }
+
+      // Event Listeners
+      connectBtn.addEventListener("click", () => {
+        mode = "live";
+        modeToggleBtn.textContent = "Mode: Live Only";
+        setConnectionStatus("error", "CONNECTING...");
+        pollApi();
+      });
+
+      modeToggleBtn.addEventListener("click", () => {
+        if (mode === "auto") {
+          mode = "live";
+          modeToggleBtn.textContent = "Mode: Live Only";
+        } else if (mode === "live") {
+          mode = "simulated";
+          modeToggleBtn.textContent = "Mode: Simulated";
+        } else {
+          mode = "auto";
+          modeToggleBtn.textContent = "Mode: Auto";
+        }
+        pollApi();
+      });
+
+      habitFilter.addEventListener("change", () =>
+        renderTable(currentData.history),
+      );
+      hvacFilter.addEventListener("change", () =>
+        renderTable(currentData.history),
+      );
+
+      // Initial render & 2-second live polling loop
+      renderDashboard(currentData);
+      pollApi();
+      pollTimer = setInterval(pollApi, 2000);
+    </script>
+  </body>
+</html>

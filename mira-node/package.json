@@ -1,0 +1,11 @@
+{
+  "name": "mira-cognitive-home-os",
+  "version": "1.0.0",
+  "description": "M.I.R.A - Cognitive Home OS backend (Node.js + SQLite)",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "simulate": "node sensors/simulator.js"
+  },
+  "engines": { "node": ">=22.13" }
+}
