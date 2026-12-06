@@ -134,7 +134,7 @@ Future work -
 
 
 # Team :
-Elman Emil (Backend: Node.js server, SQLite database, engines, dashboard, API)
-Rayhan Shajib (Hardware and Pico firmware: sensors, LEDs, display, edge logic)
+1. Elman Emil (Backend: Node.js server, SQLite database, engines, dashboard, API)
+2. Rayhan Shajib (Hardware and Pico firmware: sensors, LEDs, display, edge logic)
 
 
