@@ -137,7 +137,8 @@ Future work -
 1. Elman Emil (Backend: Node.js server, SQLite database, engines, dashboard, API)
 2. Rayhan Shajib (Hardware and Pico firmware: sensors, LEDs, display, edge logic)
    
-<video src="./project_demo.mp4" controls width="100%">
-  Your browser does not support the video tag.
-</video>
+
+
+https://github.com/user-attachments/assets/36927d6c-c9e1-40ea-9a9e-52c857fdc82a
+
 
