@@ -17,7 +17,7 @@ Micro Intelligent Resident Assistant; an intelligent room system built on a Rasp
 
 
 # The System Architecture :
--ARCHITECTURE PICTURE HERE-
+<img width="1546" height="1125" alt="IMG_3600" src="https://github.com/user-attachments/assets/09c65089-e9f0-4095-b5d2-5b6497c3f3c1" />
 
 
 
