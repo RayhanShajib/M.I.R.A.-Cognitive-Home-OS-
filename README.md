@@ -106,7 +106,7 @@ Database - SQLite, one file (cognitive_home.db).
 
 
 
-#Design Decisions :
+# Design Decisions :
 1. Counting instead of machine learning. It works with only a few days of data, and every prediction can be explained with real numbers, which suits the Explainable AI goal.
 2. HTTP instead of MQTT. It needs no extra broker, so the system is simpler and more reliable. The Pico's request also carries the backend's answer.
 3. Server-side decisions. Rules and explanations live in one place and are easy to change. The hardware only senses and obeys, with a local fallback.
@@ -115,7 +115,7 @@ Database - SQLite, one file (cognitive_home.db).
 
 
 
-#Limitations and Future work :
+# Limitations and Future work :
 
 Limitations -
 1. A PIR sensor cannot tell who is in the room, so the system assumes one resident. The exit time is the last motion seen, not the exact moment of leaving.
@@ -133,7 +133,7 @@ Future work -
 
 
 
-#Team :
+# Team :
 Elman Emil (Backend: Node.js server, SQLite database, engines, dashboard, API)
 Rayhan Shajib (Hardware and Pico firmware: sensors, LEDs, display, edge logic)
 
