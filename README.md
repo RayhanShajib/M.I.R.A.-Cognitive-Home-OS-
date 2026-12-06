@@ -74,15 +74,13 @@ A high tally means a habit, for example (study, Monday, 19:00).
 
 
 C. Prediction:
-In the 15 minutes before an hour, the engine looks at the tallies for the current weekday: confidence = days the pattern was seen / days of data for that weekday.
-A prediction is made when the pattern was seen on at least 3 days and has at least 60 % confidence.
+In the 15 minutes before an hour, the engine looks at the tallies for the current weekday: confidence = days the pattern was seen / days of data for that weekday. A prediction is made when the pattern was seen on at least 3 days and has at least 60 % confidence.
 Example: the study room was used at 19:00 on 4 of 5 Mondays, so confidence is 80 %. At 18:50 on a Monday the system expects the user.
 
 
 D. Decision engine (the lamp):
 The engine runs every time data arrives, and also every 10 seconds in the background.
-
-#	Condition	Action Source
+Condition	Action Source -
 1. Room occupied and light below 30 %	Lamp ON	rule
 2. A habit predicts the user is arriving soon	Lamp ON in advance	prediction
 3. Room empty for 5 minutes and no habit expected	Lamp OFF	rule
