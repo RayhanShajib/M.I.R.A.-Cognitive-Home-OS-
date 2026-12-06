@@ -41,10 +41,10 @@ Relay	pin GP28
 Buzzer	pin GP27
 Display	ST7735 TFT, SPI0 (SCK GP18, MOSI GP19, CS GP17, DC GP3, RES GP6, BL GP2)
 
-(point to be noted -
+• point to be noted -
 The board's DHT11 sensor was not usable, so temperature and humidity were removed from the project scope. The temperature shown in the Pico firmware comes from the RP2040's internal chip sensor and is not a room temperature. The backend ignores it.
 The Pico has no real-time clock. The backend therefore timestamps every message when it arrives, and the Pico never sends times.
-Program the Pico through its own micro-USB port. The board's USB-C port only supplies power.)
+Program the Pico through its own micro-USB port. The board's USB-C port only supplies power.
 
 
 
@@ -101,8 +101,8 @@ The Pico firmware also contains its own fast edge logic:
 
 
 
-API Reference - Base URL: http://localhost:8000. All bodies are JSON.
-Database - SQLite, one file (cognitive_home.db).
+• API Reference - Base URL: http://localhost:8000. All bodies are JSON.
+• Database - SQLite, one file (cognitive_home.db).
 
 
 
