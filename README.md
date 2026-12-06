@@ -5,7 +5,7 @@ Micro Intelligent Resident Assistant; an intelligent room system built on a Rasp
 
 
 
-#Features :
+# Features :
 1. Environmental sensing - A PIR sensor detects motion and an LDR measures the light level (0-100 %).
 2. Activity monitoring - Works out whether a room is occupied or empty, and records each stay: entry time, exit time and duration.
 3. Habit learning	- Learns the user's routine by counting how often each room is used at each weekday and hour.
@@ -16,10 +16,12 @@ Micro Intelligent Resident Assistant; an intelligent room system built on a Rasp
 
 
 
-#The System Architecture :
+# The System Architecture :
 -ARCHITECTURE PICTURE HERE-
 
-#Data flow : 
+
+
+# Data flow : 
 The Pico reads the PIR and LDR.
 It sends the values as JSON to the backend over Wi-Fi (POST /sensors/readings, POST /sensors/motion).
 The backend saves them in SQLite and runs its engines.
@@ -29,7 +31,7 @@ The dashboard reads the same API and shows everything.
 
 
 
-#Hardware :
+# Hardware :
 Board	Joy-IT RB-P-XPLR explorer board
 Microcontroller	Raspberry Pi Pico W (RP2040 with Wi-Fi)
 Motion	PIR sensor, pin GP7
@@ -46,7 +48,7 @@ Program the Pico through its own micro-USB port. The board's USB-C port only sup
 
 
 
-#Technologies :
+# Technologies :
 Backend language - Node.js (JavaScript, ES modules), version 22.13 or newer
 Web server	- Node's built-in http module with a small custom router (no external dependencies)
 Database	- SQLite through Node's built-in node:sqlite
@@ -57,7 +59,7 @@ Tools	- VS Code, MicroPico extension, Postman
 
 
 
-#How does M.I.R.A work? 
+# How does M.I.R.A work? 
 
 A. Activity engine (occupancy):
 A room is occupied if motion was seen in the last 5 minutes.
@@ -84,8 +86,7 @@ The engine runs every time data arrives, and also every 10 seconds in the backgr
 1. Room occupied and light below 30 %	Lamp ON	rule
 2. A habit predicts the user is arriving soon	Lamp ON in advance	prediction
 3. Room empty for 5 minutes and no habit expected	Lamp OFF	rule
-
-The lamp state is the latest row in the device_actions table, so every change has a record.
+(The lamp state is the latest row in the device_actions table, so every change has a record.)
 
 
 E. Explainable AI:
@@ -98,8 +99,7 @@ The Pico firmware also contains its own fast edge logic:
 2. predicts the next behaviour with a blend of a transition table (Markov-style), overall frequency and a light-level bonus,
 3.runs emergency checks (a thermal threshold and prolonged inactivity during a focus session),
 4. shows status on the TFT display.
-
-When the backend is reachable, the backend decides the lamp (except during an emergency). If it is not reachable, the Pico uses its local decision.
+(When the backend is reachable, the backend decides the lamp (except during an emergency). If it is not reachable, the Pico uses its local decision.)
 
 
 
