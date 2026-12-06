@@ -1,7 +1,7 @@
 # M.I.R.A. - Cognitive Home OS
 
 
-Micro Intelligent Resident Assistant; an intelligent room system built on a Raspberry Pi Pico W. It watches who is in a room and how bright it is, learns the user's routine, predicts when they will arrive, controls the lighting by itself, and explains every decision in plain language.
+Micro Intelligent Resident Assistant: an intelligent room system built on a Raspberry Pi Pico W. It watches who is in a room and how bright it is, learns the user's routine, predicts when they will arrive, controls the lighting by itself, and explains every decision in plain language.
 
 
 
@@ -139,6 +139,8 @@ Future work -
    
 
 
-https://github.com/user-attachments/assets/36927d6c-c9e1-40ea-9a9e-52c857fdc82a
+
+https://github.com/user-attachments/assets/8bddf7b9-7b9f-4a93-a5f4-e6ba3855c6ea
+
 
 
